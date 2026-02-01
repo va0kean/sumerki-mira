@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мир фильма — Сумерки Мира</title>
+    <link href="https://fonts.googleapis.com/css2?family=Spectral:wght@300;400;600;700&family=IBM+Plex+Mono:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #151515;
+            --bg-tertiary: #1a1a1a;
+            --text-primary: #e8e8e8;
+            --text-secondary: #a0a0a0;
+            --accent: #d4a574;
+            --accent-dim: #8b6f47;
+            --border: #2a2a2a;
+            --shadow: rgba(212, 165, 116, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Spectral', serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            z-index: 1000;
+            padding: 1.5rem 2rem;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-decoration: none;
+            letter-spacing: 0.05em;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 2rem;
+        }
+
+        nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 400;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        nav a.active {
+            color: var(--accent);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 120px 2rem 4rem;
+        }
+
+        .page-header {
+            margin-bottom: 3rem;
+        }
+
+        .page-title {
+            font-size: 3rem;
+            color: var(--accent);
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .page-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0;
+            margin-bottom: 3rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tab {
+            padding: 1rem 2rem;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-family: 'Spectral', serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab:hover,
+        .tab.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Location Cards */
+        .locations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 2rem;
+        }
+
+        .location-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .location-card:hover {
+            border-color: var(--accent-dim);
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px var(--shadow);
+        }
+
+        .location-image {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(135deg, #1a1410 0%, #2a2420 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .location-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 30% 40%, rgba(212, 165, 116, 0.1) 0%, transparent 50%);
+        }
+
+        .location-content {
+            padding: 2rem;
+        }
+
+        .location-name {
+            font-size: 1.8rem;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .location-type {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--accent-dim);
+            margin-bottom: 1rem;
+        }
+
+        .location-description {
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+        }
+
+        .location-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .stat-icon {
+            color: var(--accent-dim);
+        }
+
+        /* Props Grid */
+        .props-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .prop-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .prop-card:hover {
+            border-color: var(--accent-dim);
+            transform: translateY(-3px);
+        }
+
+        .prop-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .prop-name {
+            font-size: 1.3rem;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .prop-category {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--accent-dim);
+            margin-bottom: 1rem;
+        }
+
+        .prop-description {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* Glossary */
+        .glossary {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .glossary-item {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            padding: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .glossary-item:hover {
+            border-color: var(--accent-dim);
+        }
+
+        .glossary-term {
+            font-size: 1.8rem;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .glossary-pronunciation {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--accent-dim);
+            margin-bottom: 1rem;
+        }
+
+        .glossary-definition {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: 1rem;
+        }
+
+        .glossary-context {
+            padding: 1rem;
+            background: var(--bg-tertiary);
+            border-left: 3px solid var(--accent-dim);
+            font-style: italic;
+            color: var(--text-secondary);
+            margin-top: 1rem;
+        }
+
+        .glossary-links {
+            margin-top: 1rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .glossary-link {
+            padding: 0.5rem 1rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+
+        .glossary-link:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Search Bar */
+        .search-bar {
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            font-family: 'Spectral', serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .search-input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .locations-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .props-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs {
+                overflow-x: auto;
+                flex-wrap: nowrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <a href="index.html" class="logo">СУМЕРКИ МИРА</a>
+            <nav>
+                <ul>
+                    <li><a href="screenplay.html">Сценарий</a></li>
+                    <li><a href="novel.html">Роман</a></li>
+                    <li><a href="production.html">Производство</a></li>
+                    <li><a href="characters.html">Персонажи</a></li>
+                    <li><a href="world.html" class="active">Мир фильма</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">Мир фильма</h1>
+            <p class="page-subtitle">Локации, реквизит, концепт-арты и путеводитель по вселенной</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('locations')">Локации</button>
+            <button class="tab" onclick="showTab('props')">Реквизит</button>
+            <button class="tab" onclick="showTab('glossary')">Словарь терминов</button>
+            <button class="tab" onclick="showTab('concepts')">Концепт-арты</button>
+        </div>
+
+        <!-- Locations Tab -->
+        <div id="locations" class="tab-content active">
+            <div class="search-bar">
+                <input type="text" class="search-input" placeholder="Поиск локации...">
+            </div>
+
+            <div class="locations-grid">
+                <div class="location-card">
+                    <div class="location-image">🏛️</div>
+                    <div class="location-content">
+                        <h3 class="location-name">Городская площадь</h3>
+                        <div class="location-type">ЭКСТЕРЬЕР / ДЕНЬ</div>
+                        <p class="location-description">
+                            Центральная площадь старого города. Окружена древними зданиями с арочными проходами. 
+                            Фонтан в центре, рынок по утрам. Место встреч и важных событий.
+                        </p>
+                        <div class="location-stats">
+                            <div class="stat-item">
+                                <span class="stat-icon">🎬</span>
+                                <span>12 сцен</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-icon">📅</span>
+                                <span>8 дней съёмок</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-icon">👥</span>
+                                <span>15 персонажей</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-icon">🎨</span>
+                                <span>23 концепт-арта</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="location-card">
+                    <div class="location-image">🏠</div>
+                    <div class="location-content">
+                        <h3 class="location-name">Комната героя</h3>
+                        <div class="location-type">ИНТЕРЬЕР / РАЗЛИЧНОЕ ВРЕМЯ</div>
+                        <p class="location-description">
+                            Скромная комната в старом доме. Стены увешаны картами и заметками. 
+                            Стол у окна, заваленный книгами. Атмосфера уединённого изучения.
+                        </p>
+                        <div class="location-stats">
+                            <div class="stat-item">
+                                <span class="stat-icon">🎬</span>
+                                <span>8 сцен</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-icon">📅</span>
+                                <span>3 дня съёмок</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-icon">👥</span>
+                                <span>2 персонажа</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-icon">🎨</span>
+                                <span>15 концепт-артов</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="location-card">
+                    <div class="location-image">📚</div>
+                    <div class="location-content">
+                        <h3 class="location-name">Книжная лавка Маркуса</h3>
+                        <div class="location-type">ИНТЕРЬЕР / ДЕНЬ</div>
+                        <p class="location-description">
+                            Старая книжная лавка в переулке. Полки до потолка, узкие проходы между стеллажами. 
+                            Полумрак, запах старой бумаги. Место тайных знаний.
+                        </p>
+                        <div class="location-stats">
+                            <div class="stat-item">
+                                <span class="stat-icon">🎬</span>
+                                <span>9 сцен</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-icon">📅</span>
+                                <span>4 дня съёмок</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-icon">👥</span>
+                                <span>5 персонажей</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-icon">🎨</span>
+                                <span>18 концепт-артов</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="location-card">
+                    <div class="location-image">🌲</div>
+                    <div class="location-content">
+                        <h3 class="location-name">Древний лес</h3>
+                        <div class="location-type">ЭКСТЕРЬЕР / РАЗЛИЧНОЕ ВРЕМЯ</div>
+                        <p class="location-description">
+                            Густой лес за пределами города. Вековые деревья, извилистые тропы. 
+                            Место, где реальность начинает размываться. Ключевая локация путешествия.
+                        </p>
+                        <div class="location-stats">
+                            <div class="stat-item">
+                                <span class="stat-icon">🎬</span>
+                                <span>16 сцен</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-icon">📅</span>
+                                <span>12 дней съёмок</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-icon">👥</span>
+                                <span>8 персонажей</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-icon">🎨</span>
+                                <span>34 концепт-арта</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Props Tab -->
+        <div id="props" class="tab-content">
+            <div class="search-bar">
+                <input type="text" class="search-input" placeholder="Поиск реквизита...">
+            </div>
+
+            <div class="props-grid">
+                <div class="prop-card">
+                    <span class="prop-icon">📖</span>
+                    <h3 class="prop-name">Древняя книга</h3>
+                    <div class="prop-category">КЛЮЧЕВОЙ РЕКВИЗИТ</div>
+                    <p class="prop-description">
+                        Потрёпанный фолиант в кожаном переплёте. Страницы пожелтели, текст на забытом языке. 
+                        Появляется в 15 сценах, центральный элемент сюжета.
+                    </p>
+                </div>
+
+                <div class="prop-card">
+                    <span class="prop-icon">🗺️</span>
+                    <h3 class="prop-name">Карта мира</h3>
+                    <div class="prop-category">ДЕКОР / ВАЖНЫЙ</div>
+                    <p class="prop-description">
+                        Большая старинная карта на стене комнаты героя. Несколько мест отмечены красными точками. 
+                        Меняется по ходу повествования.
+                    </p>
+                </div>
+
+                <div class="prop-card">
+                    <span class="prop-icon">🔮</span>
+                    <h3 class="prop-name">Артефакт</h3>
+                    <div class="prop-category">КЛЮЧЕВОЙ РЕКВИЗИТ</div>
+                    <p class="prop-description">
+                        Загадочный предмет, обнаруженный героем. Светится в темноте, реагирует на прикосновения. 
+                        Требует спецэффектов.
+                    </p>
+                </div>
+
+                <div class="prop-card">
+                    <span class="prop-icon">✒️</span>
+                    <h3 class="prop-name">Дневник героя</h3>
+                    <div class="prop-category">ВАЖНЫЙ РЕКВИЗИТ</div>
+                    <p class="prop-description">
+                        Блокнот с записями и зарисовками. Герой ведёт его на протяжении всего путешествия. 
+                        Крупные планы текста в нескольких сценах.
+                    </p>
+                </div>
+
+                <div class="prop-card">
+                    <span class="prop-icon">🕯️</span>
+                    <h3 class="prop-name">Старинный подсвечник</h3>
+                    <div class="prop-category">ДЕКОР</div>
+                    <p class="prop-description">
+                        Бронзовый подсвечник в книжной лавке. Создаёт атмосферу, используется для освещения 
+                        в сценах с Маркусом.
+                    </p>
+                </div>
+
+                <div class="prop-card">
+                    <span class="prop-icon">⚔️</span>
+                    <h3 class="prop-name">Древнее оружие</h3>
+                    <div class="prop-category">ДЕЙСТВИЕ / ВАЖНЫЙ</div>
+                    <p class="prop-description">
+                        Найденное в лесу оружие. Необычный дизайн, явно не современное. 
+                        Используется в ключевой сцене противостояния.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Glossary Tab -->
+        <div id="glossary" class="tab-content">
+            <div class="search-bar">
+                <input type="text" class="search-input" placeholder="Поиск термина...">
+            </div>
+
+            <div class="glossary">
+                <div class="glossary-item">
+                    <h3 class="glossary-term">Сумерки Мира</h3>
+                    <div class="glossary-pronunciation">[сýмерки мíра]</div>
+                    <p class="glossary-definition">
+                        Период времени между закатом одной эпохи и рассветом другой. В контексте романа — 
+                        переходное состояние реальности, когда границы между мирами становятся проницаемыми. 
+                        Время великих перемен и испытаний.
+                    </p>
+                    <div class="glossary-context">
+                        «В Сумерках Мира нет места случайностям. Всё, что происходит, имеет значение — 
+                        даже если мы не способны это понять сразу.» — Старик Маркус
+                    </div>
+                    <div class="glossary-links">
+                        <a href="screenplay.html#twilight-scenes" class="glossary-link">Сцены</a>
+                        <a href="novel.html#twilight-chapters" class="glossary-link">Главы</a>
+                        <a href="characters.html#marcus" class="glossary-link">Маркус</a>
+                    </div>
+                </div>
+
+                <div class="glossary-item">
+                    <h3 class="glossary-term">Дорога</h3>
+                    <div class="glossary-pronunciation">[дорóга]</div>
+                    <p class="glossary-definition">
+                        Метафизический путь, который проходит герой. Не просто физическое перемещение в пространстве, 
+                        но путешествие сквозь слои реальности, внутренняя трансформация. Дорога выбирает путника, 
+                        а не наоборот.
+                    </p>
+                    <div class="glossary-context">
+                        «Дорога не прощает тех, кто сворачивает с неё из страха. 
+                        Но она милосердна к тем, кто спотыкается и поднимается снова.»
+                    </div>
+                    <div class="glossary-links">
+                        <a href="screenplay.html#road-scenes" class="glossary-link">Сцены</a>
+                        <a href="world.html#forest" class="glossary-link">Локация: Лес</a>
+                    </div>
+                </div>
+
+                <div class="glossary-item">
+                    <h3 class="glossary-term">Знаки</h3>
+                    <div class="glossary-pronunciation">[знáки]</div>
+                    <p class="glossary-definition">
+                        Проявления иной реальности в повседневном мире. Символы, события, случайности, 
+                        которые оказываются неслучайными. Герой учится читать и интерпретировать знаки, 
+                        что становится ключом к пониманию происходящего.
+                    </p>
+                    <div class="glossary-context">
+                        «Первые знаки я принял за совпадения. Но когда их стало слишком много, 
+                        я понял: мир пытается что-то сказать.» — Герой
+                    </div>
+                    <div class="glossary-links">
+                        <a href="screenplay.html#scene-1-1" class="glossary-link">Первые знаки</a>
+                        <a href="characters.html#hero" class="glossary-link">Герой</a>
+                    </div>
+                </div>
+
+                <div class="glossary-item">
+                    <h3 class="glossary-term">Древние</h3>
+                    <div class="glossary-pronunciation">[дрéвние]</div>
+                    <p class="glossary-definition">
+                        Загадочная цивилизация или сущности, существовавшие до текущей эпохи. 
+                        Оставили после себя знания, артефакты и предупреждения. Их наследие пронизывает 
+                        весь мир фильма, влияя на события настоящего.
+                    </p>
+                    <div class="glossary-context">
+                        «Древние знали то, что мы забыли. И теперь это знание возвращается — 
+                        готовы мы к этому или нет.»
+                    </div>
+                    <div class="glossary-links">
+                        <a href="world.html#ancient-book" class="glossary-link">Древняя книга</a>
+                        <a href="world.html#artifacts" class="glossary-link">Артефакты</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Concepts Tab -->
+        <div id="concepts" class="tab-content">
+            <div style="padding: 3rem; text-align: center; color: var(--text-secondary);">
+                <p style="font-size: 1.2rem; margin-bottom: 2rem;">
+                    Раздел концепт-артов будет содержать визуальные материалы:
+                </p>
+                <ul style="list-style: none; line-height: 2; font-size: 1.1rem;">
+                    <li>🎨 Концепт-арты локаций</li>
+                    <li>👥 Визуальные референсы персонажей</li>
+                    <li>🎬 Раскадровки ключевых сцен</li>
+                    <li>📸 Фотореференсы</li>
+                    <li>🖼️ Мудборды атмосферы</li>
+                    <li>🎭 Дизайн костюмов</li>
+                    <li>🔧 Эскизы реквизита</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabId) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('.tab').forEach(button => {
+                button.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabId).classList.add('active');
+            
+            // Add active class to clicked button
+            event.target.classList.add('active');
+        }
+    </script>
+</body>
+</html>

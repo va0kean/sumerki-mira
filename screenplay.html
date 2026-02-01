@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сценарий — Сумерки Мира</title>
+    <link href="https://fonts.googleapis.com/css2?family=Spectral:wght@300;400;600;700&family=IBM+Plex+Mono:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #151515;
+            --bg-tertiary: #1a1a1a;
+            --text-primary: #e8e8e8;
+            --text-secondary: #a0a0a0;
+            --accent: #d4a574;
+            --accent-dim: #8b6f47;
+            --border: #2a2a2a;
+            --shadow: rgba(212, 165, 116, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Spectral', serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            z-index: 1000;
+            padding: 1.5rem 2rem;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-decoration: none;
+            letter-spacing: 0.05em;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 2rem;
+        }
+
+        nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 400;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        nav a.active {
+            color: var(--accent);
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        nav a:hover::after,
+        nav a.active::after {
+            width: 100%;
+        }
+
+        /* Main Layout */
+        .main-container {
+            margin-top: 80px;
+            display: grid;
+            grid-template-columns: 250px 1fr 300px;
+            max-width: 1600px;
+            margin-left: auto;
+            margin-right: auto;
+            min-height: calc(100vh - 80px);
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border);
+            padding: 2rem 1.5rem;
+            overflow-y: auto;
+            position: sticky;
+            top: 80px;
+            height: calc(100vh - 80px);
+        }
+
+        .sidebar h3 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+        }
+
+        .episode-list {
+            list-style: none;
+        }
+
+        .episode-item {
+            margin-bottom: 1.5rem;
+        }
+
+        .episode-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .episode-title:hover {
+            color: var(--accent);
+        }
+
+        .scene-list {
+            list-style: none;
+            padding-left: 1rem;
+            border-left: 1px solid var(--border);
+            margin-top: 0.5rem;
+        }
+
+        .scene-list li {
+            margin: 0.4rem 0;
+        }
+
+        .scene-list a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+            display: block;
+            padding: 0.2rem 0;
+        }
+
+        .scene-list a:hover,
+        .scene-list a.active {
+            color: var(--accent);
+        }
+
+        /* Main Content */
+        .content {
+            padding: 3rem;
+            overflow-y: auto;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            color: var(--accent);
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .page-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 3rem;
+            font-weight: 300;
+        }
+
+        /* Scene Card */
+        .scene-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .scene-card:hover {
+            border-color: var(--accent-dim);
+            box-shadow: 0 10px 30px var(--shadow);
+        }
+
+        .scene-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .scene-number {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .scene-meta {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-align: right;
+        }
+
+        .scene-location {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .scene-time {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        .scene-description {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Right Panel */
+        .info-panel {
+            background: var(--bg-secondary);
+            border-left: 1px solid var(--border);
+            padding: 2rem 1.5rem;
+            overflow-y: auto;
+            position: sticky;
+            top: 80px;
+            height: calc(100vh - 80px);
+        }
+
+        .info-section {
+            margin-bottom: 2rem;
+        }
+
+        .info-section h4 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--accent);
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .link-item {
+            display: block;
+            padding: 0.7rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            margin-bottom: 0.5rem;
+            text-decoration: none;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .link-item:hover {
+            border-color: var(--accent-dim);
+            color: var(--accent);
+            transform: translateX(3px);
+        }
+
+        .link-item .link-type {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--accent-dim);
+            display: block;
+            margin-bottom: 0.2rem;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 0.3rem 0.7rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .main-container {
+                grid-template-columns: 200px 1fr;
+            }
+
+            .info-panel {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: static;
+                height: auto;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .content {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <a href="index.html" class="logo">СУМЕРКИ МИРА</a>
+            <nav>
+                <ul>
+                    <li><a href="screenplay.html" class="active">Сценарий</a></li>
+                    <li><a href="novel.html">Роман</a></li>
+                    <li><a href="production.html">Производство</a></li>
+                    <li><a href="characters.html">Персонажи</a></li>
+                    <li><a href="world.html">Мир фильма</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <!-- Left Sidebar - Navigation -->
+        <aside class="sidebar">
+            <h3>Эпизоды</h3>
+            <ul class="episode-list">
+                <li class="episode-item">
+                    <div class="episode-title">Эпизод 1: Пробуждение</div>
+                    <ul class="scene-list">
+                        <li><a href="#scene-1-1" class="active">1.1 — Город на рассвете</a></li>
+                        <li><a href="#scene-1-2">1.2 — Первая встреча</a></li>
+                        <li><a href="#scene-1-3">1.3 — Знаки</a></li>
+                        <li><a href="#scene-1-4">1.4 — Старый учитель</a></li>
+                    </ul>
+                </li>
+                <li class="episode-item">
+                    <div class="episode-title">Эпизод 2: Путь</div>
+                    <ul class="scene-list">
+                        <li><a href="#scene-2-1">2.1 — Начало пути</a></li>
+                        <li><a href="#scene-2-2">2.2 — Первое испытание</a></li>
+                        <li><a href="#scene-2-3">2.3 — Ночной лагерь</a></li>
+                    </ul>
+                </li>
+                <li class="episode-item">
+                    <div class="episode-title">Эпизод 3: Тени прошлого</div>
+                    <ul class="scene-list">
+                        <li><a href="#scene-3-1">3.1 — Воспоминания</a></li>
+                        <li><a href="#scene-3-2">3.2 — Развилка</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="content">
+            <h1 class="page-title">Режиссёрский сценарий</h1>
+            <p class="page-subtitle">Адаптация романов «Дорога» и «Сумерки Мира»</p>
+
+            <!-- Scene Example -->
+            <div class="scene-card" id="scene-1-1">
+                <div class="scene-header">
+                    <div>
+                        <div class="scene-number">СЦЕНА 1.1</div>
+                        <div class="scene-location">ИНТ. КОМНАТА ГЕРОЯ — РАССВЕТ</div>
+                        <div class="scene-time">Раннее утро, первые лучи солнца</div>
+                    </div>
+                    <div class="scene-meta">
+                        ≈ 2 мин 30 сек<br>
+                        Страница 3
+                    </div>
+                </div>
+
+                <div class="scene-description">
+                    <p>Тусклый свет пробивается сквозь пыльные окна. Маленькая комната в старом доме — потрёпанная мебель, стопки книг, карты на стенах. ГЕРОЙ (30-35 лет) сидит у окна, смотрит на просыпающийся город.</p>
+
+                    <p>Камера медленно приближается. На столе — раскрытая книга с древними письменами, рядом дневник с набросками. Герой проводит пальцем по тексту, губы беззвучно шевелятся.</p>
+
+                    <p style="margin-top: 1.5rem; padding-left: 2rem; border-left: 3px solid var(--accent-dim); font-style: italic;">
+                        ГЕРОЙ (V.O.)<br>
+                        «Город просыпается, как всегда. Но что-то изменилось. Что-то в воздухе, в свете... Знаки множатся, и я больше не могу их игнорировать.»
+                    </p>
+
+                    <p style="margin-top: 1.5rem;">Он встаёт, подходит к карте на стене. Несколько точек отмечены красным. Звук колокола доносится издалека.</p>
+                </div>
+
+                <div style="margin-top: 1.5rem;">
+                    <span class="tag">Герой</span>
+                    <span class="tag">Экспозиция</span>
+                    <span class="tag">Внутренний монолог</span>
+                </div>
+            </div>
+
+            <div class="scene-card" id="scene-1-2">
+                <div class="scene-header">
+                    <div>
+                        <div class="scene-number">СЦЕНА 1.2</div>
+                        <div class="scene-location">ЭКСт. ГОРОДСКАЯ ПЛОЩАДЬ — УТРО</div>
+                        <div class="scene-time">Час спустя, солнце поднимается</div>
+                    </div>
+                    <div class="scene-meta">
+                        ≈ 3 мин 15 сек<br>
+                        Страница 5
+                    </div>
+                </div>
+
+                <div class="scene-description">
+                    <p>Городская площадь оживает. Торговцы раскладывают товары, дети бегут в школу, старики сидят у фонтана. Всё обыденно, буднично.</p>
+
+                    <p>ГЕРОЙ идёт через толпу, внимательно наблюдая. Его взгляд цепляется за детали: странный символ на стене, необычная тень, внезапная тишина птиц.</p>
+
+                    <p>У книжной лавки он останавливается. В витрине — старинный том. Лавочник, СТАРИК МАРКУС (65), выходит навстречу.</p>
+
+                    <p style="margin-top: 1.5rem; padding-left: 2rem; border-left: 3px solid var(--accent-dim); font-style: italic;">
+                        МАРКУС<br>
+                        «Ищешь что-то конкретное, молодой человек? Или просто бродишь в поисках знаков?»
+                    </p>
+
+                    <p style="margin-top: 1rem;">ГЕРОЙ вздрагивает, поворачивается. Маркус улыбается — знающая, почти ироничная улыбка.</p>
+                </div>
+
+                <div style="margin-top: 1.5rem;">
+                    <span class="tag">Герой</span>
+                    <span class="tag">Маркус</span>
+                    <span class="tag">Городская площадь</span>
+                    <span class="tag">Первый контакт</span>
+                </div>
+            </div>
+
+            <div style="padding: 2rem; background: var(--bg-secondary); border: 1px solid var(--border); margin-top: 3rem;">
+                <p style="color: var(--text-secondary); font-style: italic;">
+                    Это демонстрационная версия. В финальной версии здесь будут все 137 сцен с полными текстами, 
+                    диалогами, техническими пометками и ссылками на связанные материалы.
+                </p>
+            </div>
+        </main>
+
+        <!-- Right Panel - Related Content -->
+        <aside class="info-panel">
+            <div class="info-section">
+                <h4>Связанные материалы</h4>
+                <a href="novel.html#chapter-1" class="link-item">
+                    <span class="link-type">РОМАН</span>
+                    Глава 1: Пробуждение
+                </a>
+                <a href="production.html#storyboard-1-1" class="link-item">
+                    <span class="link-type">РАСКАДРОВКА</span>
+                    Сцена 1.1
+                </a>
+                <a href="production.html#schedule" class="link-item">
+                    <span class="link-type">ГРАФИК</span>
+                    День съёмок 1
+                </a>
+            </div>
+
+            <div class="info-section">
+                <h4>Персонажи</h4>
+                <a href="characters.html#hero" class="link-item">
+                    <span class="link-type">ГЛАВНЫЙ ГЕРОЙ</span>
+                    Карта героя
+                </a>
+                <a href="characters.html#marcus" class="link-item">
+                    <span class="link-type">ВТОРОСТЕПЕННЫЙ</span>
+                    Старик Маркус
+                </a>
+            </div>
+
+            <div class="info-section">
+                <h4>Локации</h4>
+                <a href="world.html#hero-room" class="link-item">
+                    <span class="link-type">ИНТЕРЬЕР</span>
+                    Комната героя
+                </a>
+                <a href="world.html#city-square" class="link-item">
+                    <span class="link-type">ЭКСТЕРЬЕР</span>
+                    Городская площадь
+                </a>
+            </div>
+
+            <div class="info-section">
+                <h4>Реквизит</h4>
+                <a href="world.html#ancient-book" class="link-item">
+                    <span class="link-type">КЛЮЧЕВОЙ</span>
+                    Древняя книга
+                </a>
+                <a href="world.html#city-map" class="link-item">
+                    <span class="link-type">ДЕКОР</span>
+                    Карта города
+                </a>
+            </div>
+        </aside>
+    </div>
+</body>
+</html>
